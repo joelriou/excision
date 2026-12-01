@@ -65,7 +65,7 @@ the interiors of the `U i` cover `X`, then we introduce a subcomplex of
 the singular chain complex of `X` which consists of simplices that are contained
 in some of the `U i`, and we show that the inclusion in the singular chain complex
 of `X` is a homotopy equivalence. The standard phrasing of the excision theorem
-follows (and it is also stated a a homotopy equivalence). The Mayer-Vietoris exact
+follows (and it is also stated as a homotopy equivalence). The Mayer-Vietoris exact
 sequence should also follow very easily: the best phrasing before passing to homology
 could be using a distinguished triangle in the homotopy category of complexes.
 
