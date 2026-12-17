@@ -57,7 +57,7 @@ def StdSimplex.ι {α : Type*} :
     induction s using StdSimplex.rec' with
     | sum n w m hw₀ hw =>
       dsimp
-      simp only [weights_sConvexComb, Finsupp.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
+      simp only [weights_sConvexComb, Finsupp.sum_apply, FunLike.coe_smul, Pi.smul_apply,
         smul_eq_mul, iConvexComb_eq_sum, weights_map, Finsupp.mapDomain_finsetSum,
         Finsupp.mapDomain_single]
       rw [Finsupp.sum_finsetSum _ _ _ (by simp) (by simp [add_mul]),

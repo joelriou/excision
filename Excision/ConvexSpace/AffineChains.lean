@@ -10,7 +10,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Geometry.Convex.ConvexSpace.ToSSet
 public import Excision.ConvexSpace.StdSimplex
---public import Excision.ConvexSpace.ToSSet
+public import Mathlib.Geometry.Convex.ConvexSpace.Subdivision
 
 /-!
 # Affine chains and subdivision
@@ -29,6 +29,7 @@ variable {C : Type*} [Category C] [Preadditive C] [HasCoproducts.{w} C]
 
 namespace ConvexSpace.toSSet
 
+/-
 /-- The data that is part of the homotopy between the identity and
 the subdivision endomorphism `sd Y R` of the complex of affine
 chains with coefficients in `R` in the convex space `Y`.
@@ -176,7 +177,7 @@ lemma ι_sd_f_eq_sum {n : ℕ} (s : ConvexSpace.AffineMap ℝ (StdSimplex ℝ (F
       congr 1
       ext k
       obtain ⟨k, rfl⟩ := (decomposeFin'Symm i σ).surjective k
-      obtain rfl | ⟨k, rfl⟩ := k.eq_zero_or_eq_succ <;> simp
+      obtain rfl | ⟨k, rfl⟩ := k.eq_zero_or_eq_succ <;> simp-/
 
 /- This is not necessary
 

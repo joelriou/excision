@@ -118,7 +118,7 @@ variable {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{w} C] {R : C}
 this is the morphism of topological pairs `(B, A ∩ B) ⟶ (X, A)`. -/
 def topPairHom (_ : ExcisionCondition A B) :
     (TopPair.ofSubsets (Set.inter_subset_right : A ∩ B ⊆ B)) ⟶ TopPair.ofSubset A :=
-  TopPair.ofHom (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩)
+  TopPair.ofHom (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
     (TopCat.ofHom (ContinuousMap.inclusion Set.inter_subset_left)) rfl
 
 lemma homotopyEquivalences (R : C) :

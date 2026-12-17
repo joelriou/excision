@@ -74,7 +74,7 @@ lemma rec' {M : Type*} {motive : StdSimplex R M → Prop}
         refine ⟨?_, ha' _⟩
         rw [Finsupp.le_def] at hw₀
         specialize hw₀ (m i)
-        simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.coe_finsetSum,
+        simp only [FunLike.coe_zero, Pi.zero_apply, FunLike.coe_sum,
           Finset.sum_apply] at hw₀
         rw [Finset.sum_eq_single i (fun j _ hj ↦ Finsupp.single_eq_of_ne' (ha.ne hj))
           (by simp)] at hw₀
@@ -121,7 +121,7 @@ lemma mem_range_affineMap {M N : Type*} (s : StdSimplex R N) (f : M → N)
     have (i : Fin n) : ∃ (m : M), f m = p i :=
       hf _ (by
         dsimp
-        simp only [Finsupp.coe_finsetSum, Finset.sum_apply]
+        simp only [FunLike.coe_sum, Finset.sum_apply]
         rw [Finset.sum_eq_single i (fun j _ hj ↦ by
           rw [Finsupp.single_apply_eq_zero]
           exact fun h ↦ (hj (hp h.symm)).elim) (by simp), Finsupp.single_eq_same]
@@ -134,13 +134,13 @@ lemma mem_range_affineMap {M N : Type*} (s : StdSimplex R N) (f : M → N)
         rw [Finsupp.sum_finsetSum _ _ _ (by simp) (by simp)]
         simpa}, ?_⟩
     ext x
-    simp only [coe_affineMap, weights_map, Finsupp.coe_finsetSum, Finset.sum_apply]
+    simp only [coe_affineMap, weights_map, FunLike.coe_sum, Finset.sum_apply]
     by_cases hx : x ∈ Set.range p
     · obtain ⟨i, rfl⟩ := hx
       nth_rw 2 [Finset.sum_eq_single i]
       · simp only [Finsupp.mapDomain, Finsupp.sum_apply, Finsupp.single_eq_same]
         rw [Finsupp.sum_finsetSum _ _ _ (by simp) (by simp)]
-        simp only [hm, Finsupp.single_zero, Finsupp.coe_zero, Pi.zero_apply,
+        simp only [hm, Finsupp.single_zero, FunLike.coe_zero, Pi.zero_apply,
           Finsupp.sum_single_index]
         rw [Finset.sum_eq_single i
           (fun j _ hj ↦ Finsupp.single_eq_of_ne (hp.ne hj.symm)) (by simp), Finsupp.single_eq_same]
@@ -149,7 +149,7 @@ lemma mem_range_affineMap {M N : Type*} (s : StdSimplex R N) (f : M → N)
       · simp
     · rw [Finsupp.mapDomain_of_notMem_image_support,
         Finset.sum_eq_zero (fun _ _ ↦ Finsupp.single_eq_of_ne (by grind))]
-      simp only [Set.mem_image, SetLike.mem_coe, Finsupp.mem_support_iff, Finsupp.coe_finsetSum,
+      simp only [Set.mem_image, SetLike.mem_coe, Finsupp.mem_support_iff, FunLike.coe_sum,
         Finset.sum_apply, ne_eq, not_exists, not_and]
       intro x hx' rfl
       apply hx'
@@ -232,7 +232,7 @@ lemma subIsobarycenter_singleton
     {K : Type*} [Field K] [CharZero K] [LinearOrder K] [IsStrictOrderedRing K]
     {M : Type*} (m : M) :
     subIsobarycenter (K := K) {m} (by simp) = .single m := by
-  aesop-/
+  aesop
 
 lemma map_subBarycenter_of_injective
     {K : Type*} [Field K] [CharZero K] [LinearOrder K] [IsStrictOrderedRing K]
@@ -274,7 +274,6 @@ lemma map_subBarycenter_of_injective
       rintro rfl
       tauto
 
-/-
 /-- The isobarycenter of the standard simplex. -/
 noncomputable abbrev isobarycenter
     {K : Type*} [Field K] [CharZero K] [LinearOrder K] [IsStrictOrderedRing K]
@@ -301,7 +300,7 @@ namespace ConvexSpace.AffineMap
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   {Y : Type*} [ConvexSpace K Y] {Z : Type*} [ConvexSpace K Z]
 
-section
+/-section
 
 variable {M : Type*} (f : ConvexSpace.AffineMap K (StdSimplex K M) Y)
 
@@ -326,14 +325,14 @@ lemma subBarycenter_comp_of_injective
 /-- The image of the isobarycenter of the standard simplex by an affine map. -/
 noncomputable abbrev barycenter [Nonempty M] [Fintype M] : Y := f .barycenter
 
-end
+end-/
 
 @[simp]
 lemma barycenter_fin_one (f : ConvexSpace.AffineMap K (StdSimplex K (Fin 1)) Y) :
     f.barycenter = f (.single 0) := by
   simp [barycenter]
 
-lemma subBarycenter_mk_comp_of_injective {M N : Type*} [DecidableEq N]
+/-lemma subBarycenter_mk_comp_of_injective {M N : Type*} [DecidableEq N]
     (f : N → Y) (S : Finset M) (hS : S.Nonempty) (g : M → N)
     (hg : Function.Injective g) :
     (StdSimplex.affineMapMk (R := K) (f ∘ g)).subBarycenter S hS =
@@ -341,12 +340,13 @@ lemma subBarycenter_mk_comp_of_injective {M N : Type*} [DecidableEq N]
         (by simpa) := by
   rw [← subBarycenter_comp_of_injective _ _ hS _ hg]
   congr
-  aesop
+  aesop-/
 
 section
 
 variable {n : ℕ}
 
+/-
 /-- Given an affine map `f` from the standard simplex of dimension `n - 1`,
 a permutation `σ` of `Fin n` and `i : Fin n`, this is the image by `f`
 of the isobarycenter of the face of the standard simplex corresponding
@@ -399,7 +399,7 @@ lemma sd_eq_self
     f.sd σ = f := by
   obtain ⟨f, rfl⟩ := StdSimplex.affineMapMk_surjective f
   obtain ⟨s, rfl⟩ := Fin.exists_vecCons₁ f
-  simp [sd]
+  simp [sd]-/
 
 /-- The composition `sd (σ 0) ∘ ... ∘ sd (σ (k - 1))` of `k` subdivision
 operators `sd` on affine maps from the standard simplex to

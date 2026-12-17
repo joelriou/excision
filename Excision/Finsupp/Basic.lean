@@ -33,7 +33,7 @@ lemma Finsupp.rec' {α M : Type*} [AddCommMonoid M]
     (fun i ↦ f (f.support.equivFin.symm i))
       (Subtype.val_injective.comp f.support.equivFin.symm.injective) (by grind)
   ext j
-  simp only [coe_finsetSum, Finset.sum_apply]
+  simp only [FunLike.coe_sum, Finset.sum_apply]
   by_cases hj : j ∈ f.support
   · rw [Finset.sum_eq_single (f.support.equivFin ⟨j, hj⟩) (fun k _ hk ↦ ?_) (by simp),
       Equiv.symm_apply_apply, single_eq_same]

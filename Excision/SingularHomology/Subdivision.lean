@@ -51,7 +51,7 @@ noncomputable def hSd (R : C) (n : ℕ) :
       (singularChainComplexFunctor C).obj R ⋙ eval _ _ (n + 1) :=
   haveI : HasCoproducts.{0} C := hasCoproducts_shrink
   natTransMk (SSet.ιChainComplex _ (ConvexSpace.AffineMap.id _) ≫
-    ConvexSpace.toSSet.hSd (R := R) (Y := StdSimplex ℝ (Fin (n + 1))) n ≫
+    ConvexSpace.toSSet.sdHomotopy (K := ℝ) (R := R) (Y := StdSimplex ℝ (Fin (n + 1))) n ≫
       (SSet.chainComplexMap (StdSimplex.toSSetNatTrans _) R).f (n + 1) ≫
         (TopCat.singularChainComplexULiftIso.{w} _ R).inv.f (n + 1))
 
@@ -161,11 +161,11 @@ lemma ι_univObj_singularChainComplexHomotopyIdSd_hom (n : ℕ) :
     ιSingularChainComplex (SimplexCategory.toTop.{w} ^⦋n⦌) (R := R) (toSSet.univObj.{w} n) ≫
       (singularChainComplexHomotopyIdSd _).hom n (n + 1) =
     SSet.ιChainComplex (ConvexSpace.toSSet ℝ _) (.id _) ≫
-      (ConvexSpace.toSSet.homotopyIdSd (StdSimplex ℝ (Fin (n + 1))) R).hom n (n + 1) ≫
+      (ConvexSpace.toSSet.homotopyIdSd (K := ℝ) (StdSimplex ℝ (Fin (n + 1))) R).hom n (n + 1) ≫
       (SSet.chainComplexMap (StdSimplex.toSSetNatTrans (Fin (n + 1))) R).f (n + 1) ≫
       ((singularChainComplexFunctorULiftIso.{w}.inv.app R).app _).f (n + 1) := by
   simp [singularChainComplexHomotopyIdSd_hom_eq_hSd', hSd'_eq, hSd,
-    ι_natTransMk, toSSet.univObj, ConvexSpace.toSSet.homotopyIdSd_hom_eq_hSd']
+    ι_natTransMk, toSSet.univObj, ConvexSpace.toSSet.homotopyIdSd_hom_succ]
 
 namespace toSSet
 
@@ -299,7 +299,7 @@ lemma ι_univObj_singularChainComplexSd_f (n : ℕ) :
   · simp
     rfl
   · have : HasCoproducts.{0} C := hasCoproducts_shrink
-    convert! ConvexSpace.toSSet.ι_sd_f_eq_sum R (n := n + 1) (s := .id _) =≫
+    convert! ConvexSpace.toSSet.ι_sd_f_eq_sum (K := ℝ) R (n := n + 1) (s := .id _) =≫
       ((SSet.chainComplexMap (StdSimplex.toSSetNatTrans _) R).f (n + 1) ≫
       (TopCat.singularChainComplexULiftIso.{w} _ R).inv.f (n + 1)) using 1
     · rw [(singularChainComplexHomotopyIdSd _).eq_sub_nullHomotopicMap,

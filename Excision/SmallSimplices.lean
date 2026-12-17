@@ -204,7 +204,7 @@ lemma exists_sdIterIsSmall {n : ℕ} (s : toSSet.obj X _⦋n⦌) :
         (Set.range_nonempty _) (by
           have := hk σ
           dsimp [ConvexSpace.AffineMap.diam, Metric.diam] at this ⊢
-          rw [Set.range_comp, ← isometry_subtype_coe.ediam_image]
+          rw [Set.range_comp, ← isometry_subtypeVal.ediam_image]
           convert this
           aesop)
       refine ⟨i, ?_⟩
@@ -479,14 +479,14 @@ noncomputable def ρ :
     X.singularChainComplex R ⟶
       (toSSet.subcomplexOfSets U).toSSet.chainComplex R :=
   (KernelFork.IsLimit.lift'
-    ((sSetPairOfSets U).isLimitKernelForkChainComplex R) _ hU.ρ'_chainComplexπ).1
+    ((sSetPairOfSets U).isLimitKernelForkChainComplex R) _ hU.ρ'_chainComplexπ).val
 
 @[reassoc (attr := simp)]
 lemma ρ'_ι :
     hU.ρ ≫ SSet.chainComplexMap
       (TopCat.toSSet.subcomplexOfSets U).ι R = hU.ρ' :=
   (KernelFork.IsLimit.lift'
-    ((sSetPairOfSets U).isLimitKernelForkChainComplex R) _ hU.ρ'_chainComplexπ).2
+    ((sSetPairOfSets U).isLimitKernelForkChainComplex R) _ hU.ρ'_chainComplexπ).property
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]

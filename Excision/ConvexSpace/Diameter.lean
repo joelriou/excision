@@ -138,7 +138,7 @@ lemma dist_barycenter_single_eq
       have : ∑ c ∈ {j}ᶜ, Finsupp.single c (n + 1 : ℝ)⁻¹ j = 0 :=
         Finset.sum_eq_zero (fun k hk ↦ Finsupp.single_eq_of_ne' (by simpa using hk))
       simp [StdSimplex.weights_barycenter_apply,
-        StdSimplex.subBarycenter_weights_apply_eq_zero]
+        StdSimplex.weights_subBarycenter_apply_eq_zero]
     · have h₁ : ∑ c ∈ {i}ᶜ, (Finsupp.single c (n + 1 : ℝ)⁻¹) j = (n + 1 : ℝ)⁻¹ := by
         rw [Finset.sum_eq_single j (by aesop) (by aesop), Finsupp.single_eq_same]
       have h₂ : (n + 1 : ℝ) / (n + 2) * (n + 1 : ℝ)⁻¹ = (n + 2 : ℝ)⁻¹ := by grind
@@ -203,7 +203,7 @@ lemma diam_sd_le (σ : Equiv.Perm (Fin (n + 1))) :
     · rw [dist_comm]
       exact this _ _ hij
   refine fun i j hij ↦ s.dist_subBarycenter_le _ _ _
-    (fun k hk ↦ StdSimplex.subBarycenter_weights_apply_eq_zero _ _ _ ?_)
+    (fun k hk ↦ StdSimplex.weights_subBarycenter_apply_eq_zero _ _ _ ?_)
   simp only [Equiv.Perm.coe_inv, Finset.mem_filter, Finset.mem_univ, true_and, not_le] at hk ⊢
   exact lt_of_lt_of_le hk hij
 

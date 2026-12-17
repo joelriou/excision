@@ -159,7 +159,7 @@ noncomputable def isLimitKernelForkOfIsColimitCokernelCoforkSigmaConst
       parallelPair c.π 0 :=
     parallelPair.ext (Iso.refl _) iso (by simpa) (by simp)
   refine IsLimit.ofIsoLimit
-    ((IsLimit.postcomposeHomEquiv e _).2
+    ((IsLimit.postcomposeHomEquiv e _).symm
     ((splittingSigmaConstCokernelShortComplex R f hf).fIsKernel))
     (Fork.ext (Iso.refl _) ?_)
   dsimp [Cone.postcompose, Fork.ι, parallelPair.ext, e]

@@ -69,7 +69,7 @@ identifies to `X.left.chainComplex R`. -/
 noncomputable def isLimitKernelForkChainComplex (R : C) :
     IsLimit (X.kernelForkChainComplex R) :=
   HomologicalComplex.isLimitOfEval _ _
-    (fun n ↦ (KernelFork.isLimitMapConeEquiv _ _).2
+    (fun n ↦ (KernelFork.isLimitMapConeEquiv _ _).symm
       (X.isLimitKernelForkChainComplexX R n))
 
 end
@@ -118,7 +118,7 @@ noncomputable def chainComplexXDesc :
     (Sigma.desc f) (by
       ext x
       simp only [Functor.id_obj, SSet.ι_chainComplexMap_f_assoc, comp_zero]
-      exact (Sigma.ι_comp_desc ..).trans (hf x))).1
+      exact (Sigma.ι_comp_desc ..).trans (hf x))).val
 
 @[reassoc]
 lemma ι_chainComplexXDesc (x : X.right _⦋n⦌) :
@@ -126,7 +126,7 @@ lemma ι_chainComplexXDesc (x : X.right _⦋n⦌) :
       chainComplexXDesc f hf = f x := by
   have : (X.chainComplexπ R).f n ≫ chainComplexXDesc f hf = Sigma.desc f :=
     (CokernelCofork.IsColimit.desc' (X.isColimitCokernelCoforkChainComplexX R n)
-      (Sigma.desc f) _).2
+      (Sigma.desc f) _).property
   rw [this]
   apply Sigma.ι_comp_desc
 
