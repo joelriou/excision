@@ -24,6 +24,8 @@ universe w
 open CategoryTheory Limits AlgebraicTopology HomologicalComplex Convexity Simplicial
   Opposite
 
+attribute [local implicit_reducible] SimplexCategory.toTop singularChainComplexFunctor TopCat.toSSet
+
 namespace TopCat
 
 open ConvexSpace
@@ -46,7 +48,7 @@ namespace singularChainComplexFunctor
 /-- The natural transformations that are part of the homotopy between
 the identity of the singular chain complex of a topological space and
 the subdivision endomorphism. -/
-noncomputable def hSd (R : C) (n : ℕ) :
+noncomputable def sdHomotopy (R : C) (n : ℕ) :
     (singularChainComplexFunctor.{w} C).obj R ⋙ eval _ _ n ⟶
       (singularChainComplexFunctor C).obj R ⋙ eval _ _ (n + 1) :=
   haveI : HasCoproducts.{0} C := hasCoproducts_shrink
@@ -55,19 +57,21 @@ noncomputable def hSd (R : C) (n : ℕ) :
       (SSet.chainComplexMap (StdSimplex.toSSetNatTrans _) R).f (n + 1) ≫
         (TopCat.singularChainComplexULiftIso.{w} _ R).inv.f (n + 1))
 
-@[inherit_doc hSd]
-noncomputable def hSd' (R : C) (n m : ℕ) :
+@[inherit_doc sdHomotopy]
+noncomputable def sdHomotopy' (R : C) (n m : ℕ) :
     (singularChainComplexFunctor.{w} C).obj R ⋙ eval _ _ n ⟶
       (singularChainComplexFunctor.{w} C).obj R ⋙ eval _ _ m :=
-  if h : n + 1 = m then hSd R n ≫ eqToHom (by simp [h]) else 0
+  if h : n + 1 = m then sdHomotopy R n ≫ eqToHom (by simp [h]) else 0
 
 @[simp]
-lemma hSd'_eq (R : C) (n : ℕ) : hSd'.{w} R n (n + 1) = hSd R n := by simp [hSd']
+lemma sdHomotopy'_eq (R : C) (n : ℕ) :
+    sdHomotopy'.{w} R n (n + 1) = sdHomotopy R n := by simp [sdHomotopy']
 
-lemma hSd'_eq_zero (R : C) (n m : ℕ) (h : n + 1 ≠ m) : hSd' R n m = 0 := by grind [hSd']
+lemma sdHomotopy'_eq_zero (R : C) (n m : ℕ) (h : n + 1 ≠ m) :
+    sdHomotopy' R n m = 0 := by grind [sdHomotopy']
 
 @[simp]
-lemma hSd_zero (R : C) : hSd.{w} R 0 = 0 := by simp [hSd]
+lemma sdHomotopy_zero (R : C) : sdHomotopy.{w} R 0 = 0 := by simp [sdHomotopy]
 
 end singularChainComplexFunctor
 
@@ -78,14 +82,15 @@ topological spaces as an endomorphism of the functor
 noncomputable def singularChainComplexFunctorSd (R : C) :
     (singularChainComplexFunctor.{w} C).obj R ⟶
       (singularChainComplexFunctor.{w} C).obj R where
-  app X := 𝟙 _ - Homotopy.nullHomotopicMap (fun n m ↦ (hSd' R n m).app X)
+  app X := 𝟙 _ - Homotopy.nullHomotopicMap'
+    (fun n _ _ ↦ (sdHomotopy R n).app X ≫ eqToHom (by cat_disch))
   naturality {X Y} f := by
     simp only [Preadditive.comp_sub, Category.comp_id, Preadditive.sub_comp, Category.id_comp,
       sub_right_inj]
-    rw [Homotopy.nullHomotopicMap_comp, Homotopy.comp_nullHomotopicMap]
+    rw [Homotopy.nullHomotopicMap'_comp, Homotopy.comp_nullHomotopicMap']
     congr
-    ext n m
-    exact (hSd' R n m).naturality f
+    ext n _ rfl
+    simpa using (sdHomotopy R n).naturality f
 
 end AlgebraicTopology
 
@@ -112,7 +117,7 @@ lemma ι_map_app_singularChainComplexSd_f {n : ℕ} (x : toSSet.obj X _⦋n⦌) 
 @[simp]
 lemma singularChainComplexSd_f_zero :
     X.singularChainComplexSd.f 0 = 𝟙 ((X.singularChainComplex R).X 0) := by
-  simp [singularChainComplexSd, singularChainComplexFunctorSd,
+  simp [singularChainComplexSd, singularChainComplexFunctorSd, Homotopy.nullHomotopicMap',
     ChainComplex.nullHomotopicMap_f_zero]
 
 open singularChainComplexFunctor in
@@ -123,23 +128,24 @@ noncomputable def singularChainComplexHomotopyIdSd :
     _root_.Homotopy (𝟙 (X.singularChainComplex R)) X.singularChainComplexSd :=
   Homotopy.equivSubZero.symm
     (.trans (.ofEq (by simp [singularChainComplexSd, singularChainComplexFunctorSd]))
-      (Homotopy.nullHomotopy (fun n m ↦ (hSd' R n m).app X)
-        (fun n m h ↦ by simp [hSd'_eq_zero _ _ _ h])))
+      (Homotopy.nullHomotopy'
+        (fun n _ _ ↦ (sdHomotopy R n).app X ≫ eqToHom (by cat_disch))))
 
-private lemma singularChainComplexHomotopyIdSd_hom_eq_hSd' (n m : ℕ) :
-    (X.singularChainComplexHomotopyIdSd (R := R)).hom n m =
-      (singularChainComplexFunctor.hSd' R n m).app X := by
-  dsimp [singularChainComplexHomotopyIdSd, Homotopy.equivSubZero]
-  simp only [Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply, zero_add]
-  apply Homotopy.nullHomotopy_hom
+private lemma singularChainComplexHomotopyIdSd_hom (n : ℕ) :
+    (X.singularChainComplexHomotopyIdSd (R := R)).hom n (n + 1) =
+      (singularChainComplexFunctor.sdHomotopy R n).app X := by
+  simp [singularChainComplexHomotopyIdSd, Homotopy.equivSubZero]
 
 variable {X Y} in
 @[reassoc]
 lemma singularChainComplexHomotopyIdSd_hom_naturality (n m : ℕ) :
     (singularChainComplexMap f R).f n ≫ Y.singularChainComplexHomotopyIdSd.hom n m =
       X.singularChainComplexHomotopyIdSd.hom n m ≫ (singularChainComplexMap f R).f m := by
-  simp only [singularChainComplexHomotopyIdSd_hom_eq_hSd']
-  exact (singularChainComplexFunctor.hSd' R n m).naturality f
+  by_cases h : n + 1 = m
+  · subst h
+    simp [singularChainComplexHomotopyIdSd_hom,
+      dsimp% (singularChainComplexFunctor.sdHomotopy R n).naturality f]
+  · simp [Homotopy.zero (c := .down ℕ) _ n m h]
 
 variable {X Y} in
 @[reassoc]
@@ -152,8 +158,6 @@ lemma ι_map_app_singularChainComplexHomotopyIdSd_hom
   simpa using X.ιSingularChainComplex (R := R) x ≫=
     singularChainComplexHomotopyIdSd_hom_naturality f n m
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 open singularChainComplexFunctor in
 @[reassoc]
 lemma ι_univObj_singularChainComplexHomotopyIdSd_hom (n : ℕ) :
@@ -164,7 +168,7 @@ lemma ι_univObj_singularChainComplexHomotopyIdSd_hom (n : ℕ) :
       (ConvexSpace.toSSet.homotopyIdSd (K := ℝ) (StdSimplex ℝ (Fin (n + 1))) R).hom n (n + 1) ≫
       (SSet.chainComplexMap (StdSimplex.toSSetNatTrans (Fin (n + 1))) R).f (n + 1) ≫
       ((singularChainComplexFunctorULiftIso.{w}.inv.app R).app _).f (n + 1) := by
-  simp [singularChainComplexHomotopyIdSd_hom_eq_hSd', hSd'_eq, hSd,
+  simp [singularChainComplexHomotopyIdSd_hom, sdHomotopy,
     ι_natTransMk, toSSet.univObj, ConvexSpace.toSSet.homotopyIdSd_hom_succ]
 
 namespace toSSet
